@@ -44,6 +44,7 @@
         dashboard: 'Dashboard',
         applications: 'Applications',
         payments: 'Payments',
+        'awaiting-payment': 'Awaiting Payment',
         licences: 'Licences',
         reports: 'Reports',
         'admin-users': 'Admin Users'
@@ -180,6 +181,12 @@
 
           <? if (hasDashboardPermission_(safeAdminRole, 'payments')) { ?>
           <a
+            class="nav-link <?= safeDashboardSection === 'awaiting-payment' ? 'active' : '' ?>"
+            href="<?= APP_CONFIG.PRODUCTION_WEB_APP_URL ?>?view=dashboard&section=awaiting-payment&session=<?= adminSessionTokenEncoded ?>"
+          >
+            <span>Awaiting Payment</span>
+          </a>
+          <a
             class="nav-link <?= safeDashboardSection === 'payments' ? 'active' : '' ?>"
             href="<?= APP_CONFIG.PRODUCTION_WEB_APP_URL ?>?view=dashboard&section=payments&session=<?= adminSessionTokenEncoded ?>"
           >
@@ -309,6 +316,9 @@
           <? } else if (safeDashboardSection === 'applications') { ?>
 
           <?!= includeDashboardHtml_('AdminApplications'); ?>
+
+          <? } else if (safeDashboardSection === 'awaiting-payment') { ?>
+          <?!= includeDashboardHtml_('AdminAwaitingPayment'); ?>
 
           <? } else if (safeDashboardSection === 'payments') { ?>
           <?!= includeDashboardHtml_('AdminPayments'); ?>

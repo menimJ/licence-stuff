@@ -1,0 +1,56 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const path = require('node:path');
+
+function server(role = 'Admin') {
+  const ctx = vm.createContext({});
+  for (const file of ['ApplicationCorrections.js', 'AdminAuth.js', 'AdminPortal.js']) {
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), ctx);
+  }
+  ctx.requireAdminSession_ = () => ({ role });
+  const row = (id, overrides = {}) => Object.assign({
+    'Application ID': id, 'Full Name': 'Jane Doe', 'Company Name': 'Example Ltd',
+    'Application Information Status': 'Confirmed', 'Document Status': 'Complete',
+    'Payment Status': 'Awaiting Payment'
+  }, overrides);
+  ctx.getAdminDashboardLatestRows_ = () => [
+    row('UNPAID'), row('BLANK', { 'Payment Status': '' }),
+    row('PROOF', { 'Payment Proof File ID': 'file' }),
+    row('URL', { 'Receipt PDF URL': 'https://example.com/receipt' }),
+    row('PAID', { 'Payment Status': 'Confirmed' }),
+    row('LICENCE', { 'Record Status': 'Approved - Awaiting Licence Creation' }),
+    row('INFO', { 'Application Information Status': 'Pending' }),
+    row('DOCS', { 'Document Status': 'Correction Required' })
+  ];
+  return ctx;
+}
+const ids = result => Array.from(result.items, item => item.applicationId);
+
+test('awaiting payment requires completed review and excludes submitted or confirmed payments', () => {
+  const ctx = server();
+  assert.deepEqual(ids(ctx.getAdminAwaitingPaymentPage('session', {})), ['UNPAID', 'BLANK']);
+  assert.deepEqual(ids(ctx.getAdminPaymentsPage('session', {})), ['PROOF', 'URL']);
+});
+
+test('search runs before pagination and supports names and companies', () => {
+  const ctx = server();
+  const page = ctx.getAdminAwaitingPaymentPage('session', { search: 'EXAMPLE', pageSize: 1, page: 2 });
+  assert.equal(page.totalItems, 2);
+  assert.deepEqual(ids(page), ['BLANK']);
+  assert.equal(ctx.getAdminAwaitingPaymentPage('session', { search: 'jane' }).totalItems, 2);
+  assert.deepEqual(ids(ctx.getAdminAwaitingPaymentPage('session', { search: 'unpaid' })), ['UNPAID']);
+  assert.equal(ctx.getAdminAwaitingPaymentPage('session', { search: 'missing' }).totalItems, 0);
+});
+
+for (const role of ['Admin', 'Super Admin', 'Payment Officer']) {
+  test(`${role} can view awaiting payments`, () => {
+    assert.equal(server(role).getAdminAwaitingPaymentPage('session', {}).totalItems, 2);
+  });
+}
+for (const role of ['Application Reviewer', 'Licence Officer', '']) {
+  test(`${role || 'unknown role'} cannot view awaiting payments`, () => {
+    assert.throws(() => server(role).getAdminAwaitingPaymentPage('session', {}), /permission/);
+  });
+}

@@ -805,6 +805,46 @@ const APPLICATIONS_PAGE_SIZE = 20;
 
       const WORKFLOW_PAGE_SIZE = 20;
 
+      const awaitingPaymentState = { page: 1, search: '' };
+
+      function applyAwaitingPaymentFilters() {
+        const search = document.getElementById('awaitingPaymentSearch');
+        awaitingPaymentState.search = search ? search.value.trim() : '';
+        awaitingPaymentState.page = 1;
+        loadAwaitingPaymentPage();
+      }
+
+      function loadAwaitingPaymentPage(page) {
+        const loading = document.getElementById('awaitingPaymentLoading');
+        if (!loading) { return; }
+        if (page) { awaitingPaymentState.page = page; }
+        setWorkflowLoading_('awaitingPayment', 'Loading applicants...');
+        google.script.run
+          .withSuccessHandler(function(result) {
+            renderWorkflowPage_(
+              'awaitingPayment', result, awaitingPaymentState,
+              function(item) {
+                return '<tr>' +
+                  '<td><div class="application-primary">' + escapeDashboardHtml_(item.applicationId) + '</div></td>' +
+                  '<td>' + escapeDashboardHtml_(item.applicantName || 'Applicant') + '</td>' +
+                  '<td>' + escapeDashboardHtml_(item.companyName || '—') + '</td>' +
+                  '<td>' + renderStatusPill_('Awaiting Payment') + '</td>' +
+                  '</tr>';
+              },
+              loadAwaitingPaymentPage
+            );
+          })
+          .withFailureHandler(function(error) {
+            loading.textContent = getErrorMessage_(error);
+          })
+          .getAdminAwaitingPaymentPage(ADMIN_SESSION_TOKEN, {
+            page: awaitingPaymentState.page,
+            pageSize: WORKFLOW_PAGE_SIZE,
+            search: awaitingPaymentState.search
+          });
+      }
+
+
       const paymentsState = {
         page: 1,
         search: '',
@@ -1983,6 +2023,17 @@ const APPLICATIONS_PAGE_SIZE = 20;
 
 
       function initializeWorkflowQueues_() {
+        const awaitingPaymentSearch = document.getElementById('awaitingPaymentSearch');
+        if (awaitingPaymentSearch) {
+          awaitingPaymentSearch.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              applyAwaitingPaymentFilters();
+            }
+          });
+          loadAwaitingPaymentPage();
+        }
+
         const paymentBackLink =
           document.getElementById(
             'dashboardPaymentsBackLink'

@@ -196,6 +196,7 @@ function renderAdminDashboard_(
     'dashboard',
     'applications',
     'payments',
+    'awaiting-payment',
     'licences',
     'reports',
     'admin-users',
@@ -221,6 +222,7 @@ function renderAdminDashboard_(
   const sectionPermissions = {
     applications: 'applications',
     payments: 'payments',
+    'awaiting-payment': 'payments',
     licences: 'licences',
     'admin-users': 'admin-users',
     reports: 'reports'

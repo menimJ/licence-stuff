@@ -742,6 +742,16 @@ function getAdminPaymentsPage(
   sessionToken,
   options
 ) {
+  return getAdminPaymentQueuePage_(sessionToken, options, false);
+}
+
+
+function getAdminAwaitingPaymentPage(sessionToken, options) {
+  return getAdminPaymentQueuePage_(sessionToken, options, true);
+}
+
+
+function getAdminPaymentQueuePage_(sessionToken, options, awaitingPayment) {
   requireDashboardPermission_(sessionToken, 'payments');
   const input =
     options &&
@@ -850,10 +860,8 @@ function getAdminPaymentsPage(
         };
       })
       .filter(function(item) {
-        // The dashboard payment queue starts only after a receipt has
-        // been submitted. Applications still awaiting payment belong to
-        // the applicant-facing payment step, not this admin queue.
-        if (!item.hasPaymentProof) {
+        // Keep applicants without receipts separate from payment review.
+        if (awaitingPayment ? item.hasPaymentProof : !item.hasPaymentProof) {
           return false;
         }
 
@@ -911,7 +919,9 @@ function getAdminPaymentsPage(
   return paginateAdminDashboardItems_(
     items,
     input,
-    'No payments match the current search or filter.'
+    awaitingPayment
+      ? 'No approved applicants are awaiting payment.'
+      : 'No payments match the current search or filter.'
   );
 }
 

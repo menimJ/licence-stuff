@@ -1,0 +1,29 @@
+<section class="applications-card">
+  <p class="muted">These applicants have approved information and documents but have not submitted payment proof.</p>
+  <div class="applications-toolbar">
+    <label>
+      Search
+      <input id="awaitingPaymentSearch" type="search"
+        placeholder="Application ID, applicant or company" autocomplete="off">
+    </label>
+    <button class="button" type="button" onclick="applyAwaitingPaymentFilters()">Apply</button>
+  </div>
+  <div class="applications-summary">
+    <span id="awaitingPaymentCount">Loading applicants...</span>
+    <span>20 records per page</span>
+  </div>
+  <div id="awaitingPaymentLoading" class="applications-state">Loading applicants...</div>
+  <div id="awaitingPaymentEmpty" class="applications-state" style="display:none;">No approved applicants are awaiting payment.</div>
+  <div id="awaitingPaymentTableArea" class="applications-table-wrap" style="display:none;">
+    <table class="applications-table">
+      <thead>
+        <tr><th>Application</th><th>Applicant</th><th>Company</th><th>Status</th></tr>
+      </thead>
+      <tbody id="awaitingPaymentTableBody"></tbody>
+    </table>
+  </div>
+  <div id="awaitingPaymentPagination" class="pagination" style="display:none;">
+    <span id="awaitingPaymentPageSummary"></span>
+    <div id="awaitingPaymentPageButtons" class="pagination-controls"></div>
+  </div>
+</section>
