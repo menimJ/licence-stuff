@@ -1481,6 +1481,20 @@ function getAdminDashboardApplicationDetail(
 
 
 /**
+ * Read-only application detail for the Awaiting Payment list.
+ */
+function getAdminDashboardAwaitingPaymentDetail(sessionToken, applicationId) {
+  requireDashboardPermission_(sessionToken, 'payments');
+  const result = getAdminApplicationDetail_(applicationId, sessionToken);
+  if (result && result.ok === true && result.application) {
+    result.application.supportingDocuments =
+      getAdminDashboardSupportingDocuments_(sessionToken, applicationId);
+  }
+  return result;
+}
+
+
+/**
  * Dashboard-only payment detail endpoint.
  * The existing admin portal payment view is intentionally not used.
  */

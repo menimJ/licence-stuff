@@ -1,3 +1,4 @@
+<div id="dashboardAwaitingPaymentList">
 <section class="applications-card">
   <p class="muted">These applicants have approved information and documents but have not submitted payment proof.</p>
   <div class="applications-toolbar">
@@ -17,7 +18,7 @@
   <div id="awaitingPaymentTableArea" class="applications-table-wrap" style="display:none;">
     <table class="applications-table">
       <thead>
-        <tr><th>Application</th><th>Applicant</th><th>Company</th><th>Status</th></tr>
+        <tr><th>Application</th><th>Applicant</th><th>Company</th><th>Status</th><th>Action</th></tr>
       </thead>
       <tbody id="awaitingPaymentTableBody"></tbody>
     </table>
@@ -27,3 +28,70 @@
     <div id="awaitingPaymentPageButtons" class="pagination-controls"></div>
   </div>
 </section>
+
+</div>
+
+<div id="dashboardAwaitingPaymentDetail" style="display:none;">
+  <a id="dashboardAwaitingPaymentBackLink" class="dashboard-back-link" href="#">← Back to Awaiting Payment</a>
+  <section class="dashboard-detail-header">
+    <div id="dashboardAwaitingPaymentDetailLoading">Loading application...</div>
+    <div id="dashboardAwaitingPaymentDetailContent" style="display:none;">
+      <p class="eyebrow">Awaiting Payment</p>
+      <h2 id="awaitingPaymentDetailApplicationId" style="margin:0 0 6px;"></h2>
+      <p id="awaitingPaymentDetailSubtitle" class="muted"></p>
+    </div>
+  </section>
+  <section id="dashboardAwaitingPaymentInformation" class="dashboard-detail-card" style="display:none;">
+    <h3>Application Detail</h3>
+
+    <div class="dashboard-information-section">
+      <h4>Application Information</h4>
+      <div class="dashboard-detail-grid">
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Application ID</span><span id="awaitingPaymentDetailApplicationIdField" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Serial Number</span><span id="awaitingPaymentDetailSerial" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Submitted At</span><span id="awaitingPaymentDetailApplicationSubmittedAt" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Record Status</span><span id="awaitingPaymentDetailRecordStatus" class="dashboard-detail-value"></span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-information-section">
+      <h4>Applicant Information</h4>
+      <div class="dashboard-detail-grid">
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Full Name</span><span id="awaitingPaymentDetailApplicantName" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Gender</span><span id="awaitingPaymentDetailGender" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Date of Birth</span><span id="awaitingPaymentDetailDateOfBirth" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Nationality</span><span id="awaitingPaymentDetailNationality" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">State of Origin</span><span id="awaitingPaymentDetailStateOfOrigin" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field full"><span class="dashboard-detail-label">Residential Address</span><span id="awaitingPaymentDetailResidentialAddress" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Phone Number</span><span id="awaitingPaymentDetailPhone" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Email Address</span><span id="awaitingPaymentDetailEmail" class="dashboard-detail-value"></span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-information-section">
+      <h4>Company Information</h4>
+      <div class="dashboard-detail-grid">
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Company Name</span><span id="awaitingPaymentDetailCompanyName" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">RC Number</span><span id="awaitingPaymentDetailRcNumber" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">TIN</span><span id="awaitingPaymentDetailTin" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">CRFFN Membership Number</span><span id="awaitingPaymentDetailMembership" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field full"><span class="dashboard-detail-label">Company Address</span><span id="awaitingPaymentDetailAddress" class="dashboard-detail-value"></span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-information-section">
+      <h4>Professional Information</h4>
+      <div class="dashboard-detail-grid">
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Position Held</span><span id="awaitingPaymentDetailPositionHeld" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Area of Practice</span><span id="awaitingPaymentDetailAreaOfPractice" class="dashboard-detail-value"></span></div>
+        <div class="dashboard-detail-field"><span class="dashboard-detail-label">Other Area of Practice</span><span id="awaitingPaymentDetailOtherAreaOfPractice" class="dashboard-detail-value"></span></div>
+      </div>
+    </div>
+
+    <div class="dashboard-information-section">
+      <h4>Supporting Documents</h4>
+      <div id="awaitingPaymentDetailDocuments" class="dashboard-documents-grid"></div>
+    </div>
+  </section>
+
+</div>

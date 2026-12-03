@@ -829,6 +829,11 @@ const APPLICATIONS_PAGE_SIZE = 20;
                   '<td>' + escapeDashboardHtml_(item.applicantName || 'Applicant') + '</td>' +
                   '<td>' + escapeDashboardHtml_(item.companyName || '—') + '</td>' +
                   '<td>' + renderStatusPill_('Awaiting Payment') + '</td>' +
+                  '<td><a class="review-link" href="' +
+                  escapeDashboardHtml_(ADMIN_DASHBOARD_BASE_URL +
+                    '?view=dashboard&section=awaiting-payment&applicationId=' +
+                    encodeURIComponent(item.applicationId || '') + '&session=' +
+                    encodeURIComponent(ADMIN_SESSION_TOKEN)) + '">View</a></td>' +
                   '</tr>';
               },
               loadAwaitingPaymentPage
@@ -842,6 +847,54 @@ const APPLICATIONS_PAGE_SIZE = 20;
             pageSize: WORKFLOW_PAGE_SIZE,
             search: awaitingPaymentState.search
           });
+      }
+
+
+      function loadDashboardAwaitingPaymentDetail_(applicationId) {
+        const loading = document.getElementById('dashboardAwaitingPaymentDetailLoading');
+        document.getElementById('dashboardAwaitingPaymentList').style.display = 'none';
+        document.getElementById('dashboardAwaitingPaymentDetail').style.display = 'block';
+        document.getElementById('dashboardAwaitingPaymentBackLink').href =
+          ADMIN_DASHBOARD_BASE_URL + '?view=dashboard&section=awaiting-payment&session=' +
+          encodeURIComponent(ADMIN_SESSION_TOKEN);
+        google.script.run
+          .withSuccessHandler(function(result) {
+            if (!result || result.ok !== true || !result.application) {
+              loading.textContent = result && result.message ? result.message : 'Application could not be loaded.';
+              return;
+            }
+            const application = result.application;
+            loading.style.display = 'none';
+            document.getElementById('dashboardAwaitingPaymentDetailContent').style.display = 'block';
+            document.getElementById('dashboardAwaitingPaymentInformation').style.display = 'block';
+            setDashboardDetailText_('awaitingPaymentDetailApplicationId', application.applicationId);
+            setDashboardDetailText_('awaitingPaymentDetailSubtitle', [application.applicantName, application.companyName].filter(Boolean).join(' • '));
+            setDashboardDetailText_('awaitingPaymentDetailApplicationIdField', application.applicationId);
+            setDashboardDetailText_('awaitingPaymentDetailSerial', application.serialNumber);
+            setDashboardDetailText_('awaitingPaymentDetailApplicationSubmittedAt', application.submittedAt);
+            setDashboardDetailText_('awaitingPaymentDetailRecordStatus', application.recordStatus);
+            setDashboardDetailText_('awaitingPaymentDetailApplicantName', application.fullName || application.applicantName);
+            setDashboardDetailText_('awaitingPaymentDetailGender', application.gender);
+            setDashboardDetailText_('awaitingPaymentDetailDateOfBirth', application.dateOfBirth);
+            setDashboardDetailText_('awaitingPaymentDetailNationality', application.nationality);
+            setDashboardDetailText_('awaitingPaymentDetailStateOfOrigin', application.stateOfOrigin);
+            setDashboardDetailText_('awaitingPaymentDetailResidentialAddress', application.residentialAddress);
+            setDashboardDetailText_('awaitingPaymentDetailCompanyName', application.companyName);
+            setDashboardDetailText_('awaitingPaymentDetailRcNumber', application.companyRcNumber || application.rcNumber);
+            setDashboardDetailText_('awaitingPaymentDetailTin', application.companyTin || application.tin);
+            setDashboardDetailText_('awaitingPaymentDetailMembership', application.crffn_membership_number || application.crffnMembershipNumber);
+            setDashboardDetailText_('awaitingPaymentDetailEmail', application.email);
+            setDashboardDetailText_('awaitingPaymentDetailPhone', application.phone || application.phoneNumber);
+            setDashboardDetailText_('awaitingPaymentDetailAddress', application.companyAddress || application.officeAddress);
+            setDashboardDetailText_('awaitingPaymentDetailPositionHeld', application.positionHeld);
+            setDashboardDetailText_('awaitingPaymentDetailAreaOfPractice', application.areaOfPractice);
+            setDashboardDetailText_('awaitingPaymentDetailOtherAreaOfPractice', application.otherAreaOfPractice);
+            renderDashboardDocuments_(applicationId, application.supportingDocuments, 'Complete', 'awaitingPaymentDetailDocuments');
+          })
+          .withFailureHandler(function(error) {
+            loading.textContent = getErrorMessage_(error);
+          })
+          .getAdminDashboardAwaitingPaymentDetail(ADMIN_SESSION_TOKEN, applicationId);
       }
 
 
@@ -2025,6 +2078,10 @@ const APPLICATIONS_PAGE_SIZE = 20;
       function initializeWorkflowQueues_() {
         const awaitingPaymentSearch = document.getElementById('awaitingPaymentSearch');
         if (awaitingPaymentSearch) {
+          if (String(DASHBOARD_APPLICATION_ID || '').trim()) {
+            loadDashboardAwaitingPaymentDetail_(DASHBOARD_APPLICATION_ID);
+            return;
+          }
           awaitingPaymentSearch.addEventListener('keydown', function(event) {
             if (event.key === 'Enter') {
               event.preventDefault();

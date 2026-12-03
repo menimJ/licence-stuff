@@ -54,3 +54,33 @@ for (const role of ['Application Reviewer', 'Licence Officer', '']) {
     assert.throws(() => server(role).getAdminAwaitingPaymentPage('session', {}), /permission/);
   });
 }
+
+test('detail reuses application data and document summaries without requiring payment proof', () => {
+  const ctx = server('Payment Officer');
+  ctx.getAdminApplicationDetail_ = (id, token) => {
+    assert.equal(id, 'UNPAID');
+    assert.equal(token, 'session');
+    return { ok: true, application: { applicationId: id, fullName: 'Jane Doe' } };
+  };
+  ctx.getAdminDashboardSupportingDocuments_ = () => [{ type: 'identity', uploaded: true }];
+  const result = ctx.getAdminDashboardAwaitingPaymentDetail('session', 'UNPAID');
+  assert.equal(result.application.fullName, 'Jane Doe');
+  assert.equal(result.application.supportingDocuments[0].type, 'identity');
+  ctx.getAdminApplicationDetail_ = () => ({ ok: false, message: 'Application not found.' });
+  assert.equal(ctx.getAdminDashboardAwaitingPaymentDetail('session', 'missing').ok, false);
+});
+
+test('detail requires payment access before reading applicant data', () => {
+  const ctx = server('Application Reviewer');
+  ctx.getAdminApplicationDetail_ = () => assert.fail('Unauthorized data read');
+  assert.throws(() => ctx.getAdminDashboardAwaitingPaymentDetail('session', 'UNPAID'), /permission/);
+});
+
+test('detail contains information sections without workflow action controls', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'AdminAwaitingPayment.html'), 'utf8');
+  const detail = html.slice(html.indexOf('<div id="dashboardAwaitingPaymentDetail"'));
+  for (const heading of ['Applicant Information', 'Company Information', 'Professional Information', 'Supporting Documents']) {
+    assert.ok(detail.includes(heading));
+  }
+  assert.doesNotMatch(detail, /<button|onclick=/);
+});
