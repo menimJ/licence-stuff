@@ -159,7 +159,12 @@
       }
 
       .sidebar {
-        min-height: 100vh;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
         padding: 24px 16px;
         background: var(--primary);
         color: #ffffff;
@@ -975,7 +980,11 @@
 
       @media (max-width: 800px) {
         .app-shell { grid-template-columns: 1fr; }
-        .sidebar { min-height: auto; }
+        .sidebar {
+          position: static;
+          height: auto;
+          overflow-y: visible;
+        }
         .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .topbar { align-items: flex-start; flex-direction: column; }
         .admin-meta { width: 100%; justify-content: space-between; }
